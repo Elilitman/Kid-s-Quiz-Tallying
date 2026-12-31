@@ -1,0 +1,34 @@
+{
+    "numberOfRounds" : 2,
+    "questionsPerRound" : 15,
+    "useBonusQuestion" : false,
+    "bonusQuestionFrequency" : 5,
+    "pointValue" : 1,
+    "bonusPointValue" : 1,
+    "quizzersPerTeam" : 0,
+    "useGhosts": false,
+    "maxGhosts": 1,
+    "ghostPercentage": 80,
+    "rankPercentages" : [
+        {
+            "id": 0,
+            "name" : "Gold All Star",
+            "minScore": 100
+        },
+        {
+            "id": 1,
+            "name" : "Gold",
+            "minScore": 90
+        },
+        {
+            "id": 2,
+            "name" : "Silver",
+            "minScore": 80
+        },
+        {
+            "id": 3,
+            "name" : "Bronze",
+            "minScore": 70
+        }
+    ]
+}
