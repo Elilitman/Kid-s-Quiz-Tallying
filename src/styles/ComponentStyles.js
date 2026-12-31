@@ -198,31 +198,30 @@ const ComponentStyles = StyleSheet.create({
     },
 
     // Styling for the TeamNameInput component
-    teamNameInputContainer: {
-        flex: 1,
+    levelNameInputContainer: {
         alignItems: 'center',
-        justifyContent: 'space-around',
+        justifyContent: 'space-around'
     },
 
-    teamNameInputHorizontalContainer: {
+    levelNameInputHorizontalContainer: {
         flexDirection: 'row',
         alignItems: 'center'
     },
     
-    teamNameInputTextInput: {
-        height: 100,
-        width: 750,
+    levelNameInputTextInput: {
+        height: 50,
+        width: 300,
         margin: 12,
         borderWidth: 1,
         padding: 10,
-        fontSize: 50,
+        fontSize: 20,
         fontFamily: Fonts.PrimaryFontRegular,
         color: isLightMode ? 'black' : 'white'
         
     },
 
-    teamNameInputText: {
-        fontSize: 50,
+    levelNameInputText: {
+        fontSize: 20,
         fontFamily: Fonts.PrimaryFontRegular,
         textAlign: 'center',
         alignSelf: 'center',

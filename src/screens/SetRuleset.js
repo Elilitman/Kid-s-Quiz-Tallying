@@ -13,9 +13,9 @@ import { useQuizSettings } from '../context/QuizSettingsContext';
 import NumberSelector from '../components/NumberSelector';
 import SwitchSelector from "react-native-switch-selector";
 import getRulesetJSON from '../util/RulesetBundler';
-import { ReactNativeLegal } from 'react-native-legal';
 import { useFocusEffect } from '@react-navigation/native';
 import { storage } from "../storage/MMKV";
+import LevelNameInput from '../components/LevelNameInput';
 
 const SetRuleset = (props) => {
     // Update the current screen in MMKV storage
@@ -27,15 +27,16 @@ const SetRuleset = (props) => {
 
     const [ruleset, setRuleset] = useState(null);
     const [rulesetLevel, setRulesetLevel] = useState(null);
-    const [isRulesetSelected, setIsRulesetSelected] = useState(false);
+    const [isNumLevelsObtained, setIsNumLevelsObtained] = useState(false);
+    const [currentlevel, setCurrentLevel] = useState(1);
     const rulesetData = useRef(null);
     const { setNumberOfRounds, setQuestionsPerRound,
             setUseBonusQuestion, setQuizzersPerTeam,
-            quizzersInRow, setQuizzersInRow,
             setBonusQuestionFrequency, setPointValue,
             setBonusPointValue, setRankPercentages,
             resetQuizSettings, setUseGhosts,
-            setMaxGhosts, setGhostPercentage } = useQuizSettings();
+            setMaxGhosts, setGhostPercentage,
+            numberOfLevels, setNumberOfLevels} = useQuizSettings();
 
     // Defines nondefault ruleset options
     const rulesets = [{label: 'South Central Ohio (SCO)', value: 'SCO'}];
@@ -56,27 +57,18 @@ const SetRuleset = (props) => {
     }
 
     /**
-     * Attempts to load the chosen level specific ruleset and go to SeqQuizzerNames
+     * Attempts to load the chosen level specific ruleset and go to SetQuizzerNames
      */
     const nextButtonPress = () => {
-        if (ruleset && rulesetLevel) {
-            try {
-                rulesetData.current = getRulesetJSON(ruleset + rulesetLevel);
-                loadRuleset();
-
-                props.navigation.navigate('SetQuizzerNames');
-            } catch (e) {
-                console.log(e);
-            }
-        }
+        setIsNumLevelsObtained(true);
     }
 
     // Goes back to the initial ruleset selection screen and clears previous selections
     const goBackButtonPress = () => {
-        if (isRulesetSelected) {
+        if (isNumLevelsObtained) {
             setRuleset(null);
             setRulesetLevel(null);
-            setIsRulesetSelected(false);
+            setIsNumLevelsObtained(false);
             resetQuizSettings();
         } else {
             props.navigation.replace('Home');
@@ -93,16 +85,6 @@ const SetRuleset = (props) => {
         props.navigation.navigate('Settings');
     }
 
-    const legalButtonPress = () => {
-        props.navigation.navigate('Legal')
-    }
-
-    // Defines the options for the SwitchSelector
-    const levelOptions = [
-        { label: "Blue Level", value: 'Blue' },
-        { label: "Red Level", value: 'Red' }
-    ];
-
     /**
      * Shows an initial screen that allows the user to seelct a district, default, or custom rules
      * Shows a secondary screen allowing the user to indicate how many quizzers they have and their level
@@ -111,36 +93,16 @@ const SetRuleset = (props) => {
         <SafeAreaView style={{flex: 1, backgroundColor: Colors.PrimaryBackground,}}>
             <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
                 {
-                    isRulesetSelected ? (
+                    !isNumLevelsObtained ? (
                         <View style={{flex: 1, flexDirection: 'column'}}>
                             <View style={styles.levelSelectContainer}>
-                                <Text style={[styles.text, {fontSize: 30, marginBottom: 15}]}>Ruleset: {ruleset} Rules</Text>
+                                <Text style={[styles.text, {fontSize: 30, marginBottom: 15}]}>How Many Levels (e.g., Red, Blue)</Text>
 
                                 <View style={styles.numberSelector}>
-                                    <NumberSelector message={'Quizzers in Your Row'}
-                                                    number={quizzersInRow}
-                                                    setNumber={setQuizzersInRow}/>
+                                    <NumberSelector message={'Number of Levels'}
+                                                    number={numberOfLevels}
+                                                    setNumber={setNumberOfLevels}/>
                                 </View>
-
-                                <Text style={[styles.text, {fontSize: 25}]}>Select Level</Text>
-                                <SwitchSelector
-                                    options={levelOptions}
-                                    onPress={value => setRulesetLevel(value)}
-                                    borderColor={'#000000'}
-                                    borderWidth={1}
-                                    borderRadius={10}
-                                    hasPadding={true}
-                                    selectedColor={'#FFFFFF'}
-                                    buttonColor={'#1E3A8A'}
-                                    height={75}
-                                    textStyle={{fontSize: 24}}
-                                    selectedTextStyle={{fontSize: 24}}
-                                    style={{width: '75%'}}
-                                    accessibilityLabel='Select the desired level for the quiz'
-                                    accessibilityRole='button'
-                                    accessibilityValue={rulesetLevel}
-
-                                />
                             </View>
 
                             <View style={styles.nextAndBackButtonsContainer}>
@@ -149,51 +111,49 @@ const SetRuleset = (props) => {
                             </View>
                         </View>
                     ) : (
-                    <View>
+                    <View style={{flex: 1}}>
                         <View style={styles.mainContainer}>
-                            <View style={styles.dropdownContainer}>
-                                <Text style={styles.text}>Select Your District:</Text>
-                                <Dropdown
-                                    style={styles.districtDropdown}
-                                    value={ruleset}
-                                    data={rulesets}
-                                    labelField="label"
-                                    valueField="value"
-                                    placeholder="Select your district"
-                                    onChange={e => {
-                                        setRuleset(e.value);
-                                        setIsRulesetSelected(true);
-                                    }}
-                                    accessibilityLabel='Select a district-specific ruleset'
-                                    accessibilityValue={ruleset ?? 'No district-specific ruleset specified'}
-                                />
+                            <Text style={[styles.text, {fontSize: 30}]}>Level {currentlevel}</Text>
+
+                            <LevelNameInput />
+
+                            <View style={{width: '100%', alignItems: 'center'}}>
+                                <Text style={styles.text}>Select a Ruleset for the Level</Text>
+
+                                <View style={{columnGap: 10, marginTop: 20, flexDirection: 'row'}}>
+                                    <Dropdown
+                                        style={styles.districtDropdown}
+                                        value={ruleset}
+                                        data={rulesets}
+                                        labelField="label"
+                                        valueField="value"
+                                        placeholder="Select a Ruleset"
+                                        onChange={e => {
+                                            setRuleset(e.value);
+                                            setIsRulesetSelected(true);
+                                        }}
+                                        accessibilityLabel='Select a ruleset'
+                                        accessibilityValue={ruleset ?? 'No ruleset specified'}
+                                    />
+
+                                    <Text style={[styles.text, {alignSelf: 'center'}]}>OR</Text>
+
+                                    <Pressable
+                                        style={styles.customRulesButtonBase}
+                                        onPress={customRulesButtonPress}
+                                        accessible={true}
+                                        accessibilityLabel='Use custom rules'
+                                        accessibilityRole='button'
+                                    >
+                                        <Text style={styles.buttonText}>Custom Rules</Text>
+                                    </Pressable>
+                                </View>
                             </View>
+                        </View>
 
-                            <Text style={[styles.text, {margin: 25}]}>OR SELECT</Text>
-
-                            <Pressable
-                                style={styles.defaultRulesButtonBase}
-                                onPress={defaultRulesButtonPress}
-                                accessible={true}
-                                accessibilityLabel='Use default rules'
-                                accessibilityRole='button'
-                            >
-                                <Text style={styles.buttonText}>Default Rules</Text>
-                            </Pressable>
-
-                            <Pressable
-                                style={styles.customRulesButtonBase}
-                                onPress={customRulesButtonPress}
-                                accessible={true}
-                                accessibilityLabel='Use custom rules'
-                                accessibilityRole='button'
-                            >
-                                <Text style={styles.buttonText}>Custom Rules</Text>
-                            </Pressable>
-
-                            <View style={{flex: 1, width: '100%'}}>
-                                <GoBackButtom onPress={goBackButtonPress}/>                           
-                            </View>
+                        <View style={styles.nextAndBackButtonsContainer}>
+                            <GoBackButtom onPress={goBackButtonPress} />
+                            <NextButton onPress={goBackButtonPress} />              
                         </View>
                     </View>
                     )
@@ -206,21 +166,23 @@ const SetRuleset = (props) => {
 const styles = StyleSheet.create({
     mainContainer: {
         flex: 3,
-        justifyContent: 'center',
+        justifyContent: 'space-between',
         alignItems: 'center',
+        marginBottom: 20
     },
 
     levelSelectContainer: {
         flex: 3,
-        justifyContent: 'flex-start',
+        justifyContent: 'space-evenly',
         alignItems: 'center',
     },
 
-    dropdownContainer: {
+    textContainer: {
         justifyContent: 'flex-start',
         alignItems: 'center',
         rowGap: 10,
         marginTop: 20,
+        flexDirection: 'row',
     },
 
     districtDropdown: {
@@ -240,6 +202,7 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.PrimaryButton,
         alignItems: 'center',
         justifyContent: 'center',
+        alignSelf: 'center'
     },
 
     defaultRulesButtonBase: {
@@ -264,7 +227,7 @@ const styles = StyleSheet.create({
         fontSize: 20,
         fontFamily: Fonts.PrimaryFontRegular,
         textAlign: 'left',
-        color: Colors.ButtonText
+        color: Colors.PrimaryText
     },
 
     nextButtonContainer: {
@@ -286,17 +249,6 @@ const styles = StyleSheet.create({
         width: 250,
         alignItems: 'center',
         marginBottom: 20,
-    },
-
-    legalButton: {
-        paddingHorizontal: 7,
-        paddingVertical: 7,
-        width: 125,
-        borderRadius: 10,
-        backgroundColor: Colors.PrimaryButton,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: '1%'
     }
 });
 

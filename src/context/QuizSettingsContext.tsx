@@ -36,6 +36,8 @@ interface ReturnedSettings {
     setGhostPercentage: Dispatch<SetStateAction<number>>;
     teamName: string;
     setTeamName: Dispatch<SetStateAction<string>>;
+    numberOfLevels: number;
+    setNumberOfLevels: Dispatch<SetStateAction<number>>;
     remapRankPercentagesIDs: () => void;
     resetQuizSettings: () => void;
 }
@@ -83,6 +85,7 @@ export const QuizSettingsProvider = ({ children }: QuizzerProviderProps) => {
      * Section for quiz data
      */
     const [teamName, setTeamName] = useState<string>('');
+    const [numberOfLevels, setNumberOfLevels] = useState<number>(1);
 
     /**
      * Start of functions for settings
@@ -122,6 +125,7 @@ export const QuizSettingsProvider = ({ children }: QuizzerProviderProps) => {
         maxGhosts, setMaxGhosts,
         ghostPercentage, setGhostPercentage,
         teamName, setTeamName,
+        numberOfLevels, setNumberOfLevels,
         remapRankPercentagesIDs,
         resetQuizSettings,
     }
